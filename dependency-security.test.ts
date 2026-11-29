@@ -97,6 +97,22 @@ describe('dependency security', () => {
       true,
     );
   });
+
+  it('declares node-version 26 or later for the actions/setup-node step in the format workflow', () => {
+    const workflowContent = fs.readFileSync(
+      path.join(__dirname, '.github/workflows/format.yml'),
+      'utf8',
+    );
+    const setupNodeMatch = workflowContent.match(
+      /uses: actions\/setup-node@[^\n]*\n\s+with:\n\s+node-version:\s*['"]?(\d+(?:\.\d+){0,2})/,
+    );
+    const declaredNodeVersion = setupNodeMatch?.[1] ?? '';
+    const normalizedNodeVersion = [...declaredNodeVersion.split('.'), '0', '0']
+      .slice(0, 3)
+      .join('.');
+
+    expect(isVersionAtLeast(normalizedNodeVersion, [26, 0, 0])).toEqual(true);
+  });
 });
 
 type MinimumVersionCase = {
