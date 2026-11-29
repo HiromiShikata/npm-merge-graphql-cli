@@ -1,1 +1,1 @@
-const  probe   =   {a:1,   b:[1,2,3]}
+export const probe   =   {a:1,   b:[1,2,3]}
