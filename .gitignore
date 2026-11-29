@@ -178,3 +178,8 @@ reports
 *.orig
 *.rej
 *.diff
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
