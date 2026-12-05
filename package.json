@@ -2,7 +2,7 @@
   "name": "npm-merge-graphql-cli",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
     "format": "biome check --write .",
     "build": "tsc -p ./tsconfig.build.json",
@@ -44,7 +44,9 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "dotenv": "^18.0.10"
+    "@graphql-tools/merge": "10.0.10",
+    "dotenv": "^18.0.10",
+    "graphql": "17.1.0"
   },
   "overrides": {
     "handlebars": "4.7.10",
@@ -53,5 +55,12 @@
     "test-exclude": {
       "minimatch": "^11.0.1"
     }
-  }
+  },
+  "types": "dist/index.d.ts",
+  "bin": {
+    "merge-graphql-cli": "dist/adapter/entry-points/cli.js"
+  },
+  "files": [
+    "dist"
+  ]
 }
