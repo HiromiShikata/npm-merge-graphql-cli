@@ -311,3 +311,28 @@ describe('minimatch and glob advisories', () => {
     expect(vulnerableEntries).toEqual([]);
   });
 });
+
+describe('cross-spawn security patch', () => {
+  it('resolves every cross-spawn copy in package-lock.json at or above 7.1.1, the release fixing GHSA-w3gc-668g-rf8f (Windows command injection)', () => {
+    const parsed = JSON.parse(
+      fs.readFileSync(path.join(__dirname, 'package-lock.json'), 'utf8'),
+    );
+    const crossSpawnEntries = Object.keys(parsed.packages)
+      .filter((lockfilePath) =>
+        lockfilePath.endsWith('node_modules/cross-spawn'),
+      )
+      .map((lockfilePath) => {
+        const version: string = parsed.packages[lockfilePath].version;
+        return {
+          lockfilePath,
+          version,
+          patched: isVersionAtLeast(version, [7, 1, 1]),
+        };
+      });
+
+    expect(crossSpawnEntries.length).toBeGreaterThan(0);
+    expect(crossSpawnEntries).toEqual(
+      crossSpawnEntries.map((entry) => ({ ...entry, patched: true })),
+    );
+  });
+});
