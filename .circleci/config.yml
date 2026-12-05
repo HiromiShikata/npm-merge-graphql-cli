@@ -19,22 +19,7 @@ jobs:
           path: reports/jest-junit
       - store_artifacts:
           path: reports
-  publish:
-    executor: node
-    steps:
-      - checkout
-      - run: npm ci
-      - run: npm run build
-      - run: npx semantic-release
-
 workflows:
   build-lint-test:
     jobs:
       - build-lint-test
-      - publish:
-          requires:
-            - build-lint-test
-          context: oss
-          filters:
-            branches:
-              only: main
