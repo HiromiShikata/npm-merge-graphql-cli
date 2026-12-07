@@ -286,6 +286,27 @@ describe('minimatch and glob advisories', () => {
     expect(vulnerableEntries).toEqual([]);
   });
 
+  it('resolves no minimatch copy in package-lock.json in 11.0.8 through 11.0.9, the range affected by GHSA-3924-r96c-gp9w', () => {
+    const parsed = JSON.parse(
+      fs.readFileSync(path.join(__dirname, 'package-lock.json'), 'utf8'),
+    );
+    const vulnerableEntries = Object.keys(parsed.packages)
+      .filter((lockfilePath) => lockfilePath.endsWith('node_modules/minimatch'))
+      .filter((lockfilePath) =>
+        isVersionInRange(
+          parsed.packages[lockfilePath].version,
+          [11, 0, 8],
+          [11, 0, 10],
+        ),
+      )
+      .map((lockfilePath) => ({
+        key: lockfilePath,
+        version: parsed.packages[lockfilePath].version,
+      }));
+
+    expect(vulnerableEntries).toEqual([]);
+  });
+
   it('contains no vulnerable non-npm glob copies', () => {
     const parsed = JSON.parse(
       fs.readFileSync(path.join(__dirname, 'package-lock.json'), 'utf8'),
