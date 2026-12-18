@@ -357,3 +357,35 @@ describe('cross-spawn security patch', () => {
     );
   });
 });
+
+describe('semver advisory', () => {
+  it('resolves every non-npm semver copy in package-lock.json to a patched release for its major line (5.7.3, 6.3.2, or 7.8.6), fixing GHSA-rfgr-cjwv-66j6', () => {
+    const parsed = JSON.parse(
+      fs.readFileSync(path.join(__dirname, 'package-lock.json'), 'utf8'),
+    );
+    const patchedMinimumByMajor: Record<string, number[]> = {
+      '5': [5, 7, 3],
+      '6': [6, 3, 2],
+      '7': [7, 8, 6],
+    };
+    const semverEntries = Object.keys(parsed.packages)
+      .filter(
+        (lockfilePath) =>
+          lockfilePath.endsWith('node_modules/semver') &&
+          !lockfilePath.startsWith('node_modules/npm/'),
+      )
+      .map((lockfilePath) => {
+        const version: string = parsed.packages[lockfilePath].version;
+        const major = version.split('.')[0];
+        const minimum = patchedMinimumByMajor[major];
+        return {
+          lockfilePath,
+          version,
+          patched: minimum === undefined || isVersionAtLeast(version, minimum),
+        };
+      });
+
+    expect(semverEntries.length).toBeGreaterThan(0);
+    expect(semverEntries.filter((entry) => !entry.patched)).toEqual([]);
+  });
+});
