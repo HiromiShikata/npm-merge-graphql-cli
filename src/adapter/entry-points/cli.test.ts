@@ -8,6 +8,12 @@ const builtCliPath = path.resolve(
   '../../../dist/adapter/entry-points/cli.js',
 );
 
+const missingInputPath = path.join(
+  os.tmpdir(),
+  'merge-graphql-cli-does-not-exist',
+  'missing-input.graphql',
+);
+
 const runBuiltCli = (args: string[]) =>
   spawnSync(process.execPath, [builtCliPath, ...args], {
     encoding: 'utf8',
@@ -65,7 +71,9 @@ describe('built CLI process', () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toBe('');
       expect(result.stderr).toBe('');
-      expect(fs.readFileSync(outputPath, 'utf8')).toContain('type Query');
+      expect(fs.readFileSync(outputPath, 'utf8')).toBe(
+        'type Query {\n  a: String\n}\n\nschema {\n  query: Query\n}\n',
+      );
     } finally {
       fs.rmSync(directoryPath, { recursive: true, force: true });
     }
@@ -84,8 +92,8 @@ describe('built CLI process', () => {
     },
     {
       name: 'unreadable input file',
-      args: ['--input', 'missing-input.graphql'],
-      expectedStderr: 'Unable to read input file missing-input.graphql',
+      args: ['--input', missingInputPath],
+      expectedStderr: `Unable to read input file ${missingInputPath}`,
     },
   ])(
     'prints the error to stderr, nothing to stdout, and exits with 1 for $name',
