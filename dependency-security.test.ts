@@ -33,16 +33,17 @@ const isVersionInRange = (
   compareVersions(version, maximumExclusive) < 0;
 
 describe('dependency security', () => {
-  it('keeps the transitive handlebars dependency at or above the version fixing GHSA-8r5x-fm3f-whwj / GHSA-xw65-4hp5-5hc7 (JavaScript injection vulnerabilities)', () => {
+  it('resolves no transitive handlebars copy in package-lock.json, because semantic-release 26 no longer depends on the vulnerable JavaScript injection package fixed by GHSA-8r5x-fm3f-whwj / GHSA-xw65-4hp5-5hc7', () => {
     const lockFileContent = fs.readFileSync(
       path.join(__dirname, 'package-lock.json'),
       'utf8',
     );
     const parsed = JSON.parse(lockFileContent);
-    const handlebarsVersion: string =
-      parsed.packages['node_modules/handlebars'].version;
+    const handlebarsCopies = Object.keys(parsed.packages).filter(
+      (lockfilePath) => lockfilePath.endsWith('node_modules/handlebars'),
+    );
 
-    expect(isVersionAtLeast(handlebarsVersion, [4, 7, 10])).toEqual(true);
+    expect(handlebarsCopies).toEqual([]);
   });
 
   it('pins the handlebars override in package.json at or above the version fixing GHSA-8r5x-fm3f-whwj / GHSA-xw65-4hp5-5hc7', () => {
